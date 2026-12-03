@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>placement_skill_portal — Intelligent Placement &amp; Skill-Gap Portal</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --teal: #0d9488;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #1e293b;
+      --sub: #64748b;
+      --line: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --no-bg: #fee2e2;
+      --no-fg: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar h1 { font-size: 1.25rem; font-weight: 700; }
+    .topbar span { font-size: 0.82rem; color: #cbd5e1; }
+
+    .mode-box { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+    .mode-box select { padding: 6px 10px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; }
+
+    .wrap { max-width: 1140px; margin: 22px auto; padding: 0 16px 40px; }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .kpi small { color: var(--sub); font-weight: 600; display: block; }
+    .kpi strong { font-size: 1.6rem; color: var(--blue); margin-top: 4px; display: block; }
+
+    .nav-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .nav-btn {
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .card { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+    .card.active { display: block; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--navy); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { display: flex; flex-direction: column; gap: 5px; }
+    .input-group label { font-size: 0.84rem; font-weight: 600; }
+    .input-group input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.92rem; }
+
+    .skill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      margin: 12px 0 16px;
+    }
+    .skill-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.88rem; }
+    .skill-item select { padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .btn { padding: 8px 14px; border-radius: 7px; border: none; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-gray { background: #e2e8f0; color: var(--ink); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .gap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+    .gap-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #fafcff; }
+
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+    .tag-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .tag-no { background: var(--no-bg); color: var(--no-fg); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: var(--blue-soft); color: var(--navy); }
+
+    .notice {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.2s;
+      pointer-events: none;
+    }
+    .notice.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Intelligent Placement &amp; Skill-Gap Portal</h1>
+      <span>File: placement_skill_portal.html | MCA Main Project Prototype</span>
+    </div>
+    <div class="mode-box">
+      <label for="userRole">Role:</label>
+      <select id="userRole" onchange="changeRole()">
+        <option value="STUDENT">Student</option>
+        <option value="OFFICER">Placement Officer</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpi-row">
+      <div class="kpi"><small>Readiness Score</small><strong id="kpiScore">0%</strong></div>
+      <div class="kpi"><small>Skill Gaps</small><strong id="kpiGaps">0</strong></div>
+      <div class="kpi"><small>Eligible Drives</small><strong id="kpiEligible">0</strong></div>
+      <div class="kpi"><small>Applied Count</small><strong id="kpiApplied">0</strong></div>
+    </section>
+
+    <div class="nav-bar">
+      <button class="nav-btn active" onclick="showCard('cardProfile', this)">Profile &amp; Skills</button>
+      <button class="nav-btn" onclick="showCard('cardGap', this)">Skill-Gap Analysis</button>
+      <button class="nav-btn" onclick="showCard('cardDrives', this)">Placement Drives</button>
+      <button class="nav-btn" onclick="showCard('cardApps', this)">Applications</button>
+      <button class="nav-btn" onclick="showCard('cardAddDrive', this)">Add Drive</button>
+    </div>
+
+    <section id="cardProfile" class="card active">
+      <h2>Student Details</h2>
+      <div class="grid-2">
+        <div class="input-group">
+          <label for="pName">Name</label>
+          <input id="pName" type="text" placeholder="Student Name" />
+        </div>
+        <div class="input-group">
+          <label for="pReg">Register Number</label>
+          <input id="pReg" type="text" placeholder="e.g., MCA202601" />
+        </div>
+        <div class="input-group">
+          <label for="pCgpa">CGPA (0 - 10)</label>
+          <input id="pCgpa" type="number" step="0.01" min="0" max="10" />
+        </div>
+        <div class="input-group">
+          <label for="pBacklogs">Active Backlogs</label>
+          <input id="pBacklogs" type="number" min="0" max="20" />
+        </div>
+      </div>
+
+      <h2>Skill Rating (1 to 5)</h2>
+      <div class="skill-grid" id="pSkillBox"></div>
+
+      <div class="actions">
+        <button class="btn btn-blue" onclick="saveStudentData()">Save &amp; Update</button>
+        <button class="btn btn-gray" onclick="resetPortalData()">Reset Defaults</button>
+      </div>
+    </section>
+
+    <section id="cardGap" class="card">
+      <h2>Skill-Gap Report &amp; Action Plan</h2>
+      <p style="font-size:0.86rem;color:var(--sub);">Target readiness benchmark: <strong>Level 4 / 5</strong></p>
+      <div class="actions">
+        <button class="btn btn-teal" onclick="drawGapBoxes()">Recalculate Gaps</button>
+      </div>
+      <div class="gap-grid" id="gapBoxes"></div>
+    </section>
+
+    <section id="cardDrives" class="card">
+      <h2>Placement Drives</h2>
+      <div class="actions">
+        <button class="btn btn-blue" onclick="drawDrives(false)">All Drives</button>
+        <button class="btn btn-teal" onclick="drawDrives(true)">Eligible Only</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Company &amp; Role</th>
+            <th>Eligibility</th>
+            <th>Match</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="drivesRows"></tbody>
+      </table>
+    </section>
+
+    <section id="cardApps" class="card">
+      <h2>My Applications</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Match</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="appsRows"></tbody>
+      </table>
+    </section>
+
+    <section id="cardAddDrive" class="card">
+      <h2>Publish New Drive</h2>
+      <div class="grid-2">
+        <div class="input-group">
+          <label for="dCompany">Company</label>
+          <input id="dCompany" type="text" placeholder="e.g., Accenture" />
+        </div>
+        <div class="input-group">
+          <label for="dRole">Role</label>
+          <input id="dRole" type="text" placeholder="e.g., Associate Software Engineer" />
+        </div>
+        <div class="input-group">
+          <label for="dCgpa">Min CGPA</label>
+          <input id="dCgpa" type="number" step="0.1" min="0" max="10" value="7.0" />
+        </div>
+        <div class="input-group">
+          <label for="dBacklogs">Max Backlogs</label>
+          <input id="dBacklogs" type="number" min="0" max="20" value="0" />
+        </div>
+        <div class="input-group">
+          <label for="dSkill">Min Avg Skill (1-5)</label>
+          <input id="dSkill" type="number" min="1" max="5" value="3" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-blue" onclick="createDrive()">Add Drive</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="notice" id="noticeBox"></div>
+  <script>
+    const SKILL_LIST = [
+      { key: "dsa", label: "Data Structures & Algorithms", action: "Solve 2 DSA problems daily (arrays, trees, graphs)." },
+      { key: "web", label: "Full-Stack Web Development", action: "Build clean REST APIs and responsive UI pages." },
+      { key: "db", label: "SQL & Relational Database", action: "Practice joins, 3NF design, and query optimization." },
+      { key: "cs", label: "OOP, OS & Networking", action: "Revise core CS concepts and system design basics." }
+    ];
+
+    const SEED_DATA = {
+      student: {
+        name: "Mitta",
+        reg: "MCA202601",
+        cgpa: 8.3,
+        backlogs: 0,
+        skills: { dsa: 3, web: 4, db: 4, cs: 3 }
+      },
+      drives: [
+        { id: 101, company: "TCS Digital", role: "Systems Engineer", minCgpa: 7.0, maxBacklogs: 0, minSkill: 3 },
+        { id: 102, company: "Zoho Corp", role: "Software Developer", minCgpa: 7.5, maxBacklogs: 0, minSkill: 4 },
+        { id: 103, company: "Cognizant", role: "Programmer Analyst", minCgpa: 6.5, maxBacklogs: 1, minSkill: 3 }
+      ],
+      applied: []
+    };
+
+    const STORAGE_KEY = "placement_skill_portal_v1";
+    let portalData = readSavedData();
+
+    function cloneSeed() {
+      return {
+        student: {
+          ...SEED_DATA.student,
+          skills: { ...SEED_DATA.student.skills }
+        },
+        drives: SEED_DATA.drives.map((d) => ({ ...d })),
+        applied: []
+      };
+    }
+
+    function readSavedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneSeed();
+        const parsed = JSON.parse(raw);
+        return {
+          student: {
+            ...SEED_DATA.student,
+            ...(parsed.student || {}),
+            skills: { ...SEED_DATA.student.skills, ...((parsed.student && parsed.student.skills) || {}) }
+          },
+          drives: Array.isArray(parsed.drives) && parsed.drives.length ? parsed.drives : cloneSeed().drives,
+          applied: Array.isArray(parsed.applied) ? parsed.applied : []
+        };
+      } catch (_) {
+        return cloneSeed();
+      }
+    }
+
+    function writeSavedData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(portalData));
+      } catch (_) {}
+    }
+
+    function notify(text) {
+      const box = document.getElementById("noticeBox");
+      box.textContent = text;
+      box.classList.add("show");
+      clearTimeout(window.__nTimer);
+      window.__nTimer = setTimeout(() => box.classList.remove("show"), 2200);
+    }
+
+    function showCard(id, btn) {
+      document.querySelectorAll(".card").forEach((c) => c.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      const card = document.getElementById(id);
+      if (card) card.classList.add("active");
+      if (btn) btn.classList.add("active");
+      refreshUI();
+    }
+
+    function changeRole() {
+      const r = document.getElementById("userRole").value;
+      notify(r === "OFFICER" ? "Placement Officer view active" : "Student view active");
+    }
+
+    function renderSkillSelectors() {
+      const box = document.getElementById("pSkillBox");
+      box.innerHTML = SKILL_LIST.map((item) => {
+        const currentVal = Number(portalData.student.skills[item.key] || 1);
+        const opts = [1, 2, 3, 4, 5]
+          .map((n) => `<option value="${n}" ${n === currentVal ? "selected" : ""}>Level ${n}</option>`)
+          .join("");
+        return `
+          <div class="skill-item">
+            <span>${item.label}</span>
+            <select id="sel_${item.key}">${opts}</select>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function loadInputs() {
+      document.getElementById("pName").value = portalData.student.name || "";
+      document.getElementById("pReg").value = portalData.student.reg || "";
+      document.getElementById("pCgpa").value = portalData.student.cgpa ?? 0;
+      document.getElementById("pBacklogs").value = portalData.student.backlogs ?? 0;
+      renderSkillSelectors();
+    }
+
+    function saveStudentData() {
+      const name = document.getElementById("pName").value.trim() || "Student";
+      const reg = document.getElementById("pReg").value.trim() || "MCA-REG";
+      const cgpaParsed = parseFloat(document.getElementById("pCgpa").value);
+      const backParsed = parseInt(document.getElementById("pBacklogs").value, 10);
+
+      const cgpa = Number.isFinite(cgpaParsed) ? Math.min(10, Math.max(0, cgpaParsed)) : 0;
+      const backlogs = Number.isFinite(backParsed) && backParsed >= 0 ? backParsed : 0;
+
+      const skills = {};
+      SKILL_LIST.forEach((item) => {
+        const el = document.getElementById(`sel_${item.key}`);
+        skills[item.key] = el ? parseInt(el.value, 10) : 1;
+      });
+
+      portalData.student = { name, reg, cgpa, backlogs, skills };
+      writeSavedData();
+      refreshUI();
+      notify("Profile saved successfully!");
+    }
+
+    function avgSkillLevel() {
+      const nums = SKILL_LIST.map((item) => Number(portalData.student.skills[item.key] || 1));
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    }
+
+    function calcReadiness() {
+      const skillPart = (avgSkillLevel() / 5) * 70;
+      const cgpaPart = (Math.min(10, Math.max(0, portalData.student.cgpa)) / 10) * 20;
+      const backlogClean = Math.max(0, 10 - portalData.student.backlogs * 5);
+      return Math.round(Math.min(100, Math.max(0, skillPart + cgpaPart + backlogClean)));
+    }
+
+    function checkDriveEligible(drive) {
+      return (
+        portalData.student.cgpa >= drive.minCgpa &&
+        portalData.student.backlogs <= drive.maxBacklogs &&
+        avgSkillLevel() >= drive.minSkill
+      );
+    }
+
+    function calcMatch(drive) {
+      const sRatio = Math.min(1, avgSkillLevel() / Math.max(1, drive.minSkill));
+      const cRatio = Math.min(1, portalData.student.cgpa / Math.max(1, drive.minCgpa));
+      return Math.round((sRatio * 0.7 + cRatio * 0.3) * 100);
+    }
+
+    function drawKpis() {
+      const gapCount = SKILL_LIST.filter((item) => Number(portalData.student.skills[item.key] || 1) < 4).length;
+      const eligibleTotal = portalData.drives.filter((d) => checkDriveEligible(d)).length;
+
+      document.getElementById("kpiScore").textContent = `${calcReadiness()}%`;
+      document.getElementById("kpiGaps").textContent = String(gapCount);
+      document.getElementById("kpiEligible").textContent = String(eligibleTotal);
+      document.getElementById("kpiApplied").textContent = String(portalData.applied.length);
+    }
+
+    function drawGapBoxes() {
+      const container = document.getElementById("gapBoxes");
+      container.innerHTML = SKILL_LIST.map((item) => {
+        const lvl = Number(portalData.student.skills[item.key] || 1);
+        const diff = Math.max(0, 4 - lvl);
+        const tagHtml =
+          diff === 0
+            ? `<span class="tag tag-ok">On Target (${lvl}/5)</span>`
+            : diff === 1
+            ? `<span class="tag tag-warn">Gap -${diff}</span>`
+            : `<span class="tag tag-no">Gap -${diff}</span>`;
+
+        return `
+          <div class="gap-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong>${item.label}</strong>
+              ${tagHtml}
+            </div>
+            <p style="font-size:0.82rem;color:var(--sub);margin-top:4px;">Current: Level ${lvl} | Target: Level 4</p>
+            <p style="font-size:0.85rem;margin-top:6px;">${item.action}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function drawDrives(onlyEligible = false) {
+      const tbody = document.getElementById("drivesRows");
+      const items = onlyEligible ? portalData.drives.filter((d) => checkDriveEligible(d)) : portalData.drives;
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--sub);">No drives to show.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map((d) => {
+        const ok = checkDriveEligible(d);
+        const match = calcMatch(d);
+        const done = portalData.applied.some((a) => a.driveId === d.id);
+
+        const statusTag = ok
+          ? `<span class="tag tag-ok">Eligible</span>`
+          : `<span class="tag tag-no">Not Eligible</span>`;
+
+        let btnHtml = `<button class="btn btn-gray" disabled>Ineligible</button>`;
+        if (done) {
+          btnHtml = `<button class="btn btn-gray" disabled>Applied</button>`;
+        } else if (ok) {
+          btnHtml = `<button class="btn btn-blue" onclick="submitApplication(${d.id})">Apply</button>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${d.company}</strong><br><span style="color:var(--sub);font-size:0.82rem;">${d.role}</span></td>
+            <td style="font-size:0.82rem;">CGPA ≥ ${d.minCgpa} | Backlogs ≤ ${d.maxBacklogs} | Skill ≥ ${d.minSkill}/5</td>
+            <td><strong>${match}%</strong></td>
+            <td>${statusTag}</td>
+            <td>${btnHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function submitApplication(driveId) {
+      const d = portalData.drives.find((item) => item.id === driveId);
+      if (!d || !checkDriveEligible(d)) return;
+      if (portalData.applied.some((a) => a.driveId === driveId)) return;
+
+      portalData.applied.push({
+        driveId: d.id,
+        company: d.company,
+        role: d.role,
+        match: calcMatch(d),
+        status: "APPLIED"
+      });
+      writeSavedData();
+      refreshUI();
+      notify(`Applied to ${d.company}!`);
+    }
+
+    function drawApplications() {
+      const tbody = document.getElementById("appsRows");
+      if (!portalData.applied.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--sub);">No applications yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = portalData.applied.map((a) => `
+        <tr>
+          <td><strong>${a.company}</strong></td>
+          <td>${a.role}</td>
+          <td>${a.match}%</td>
+          <td><span class="tag tag-ok">${a.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function createDrive() {
+      const company = document.getElementById("dCompany").value.trim();
+      const role = document.getElementById("dRole").value.trim();
+      const minCgpa = parseFloat(document.getElementById("dCgpa").value);
+      const maxBacklogs = parseInt(document.getElementById("dBacklogs").value, 10);
+      const minSkill = parseInt(document.getElementById("dSkill").value, 10);
+
+      if (!company || !role) {
+        notify("Enter Company and Role first.");
+        return;
+      }
+
+      portalData.drives.push({
+        id: Date.now(),
+        company,
+        role,
+        minCgpa: Number.isFinite(minCgpa) ? Math.min(10, Math.max(0, minCgpa)) : 7.0,
+        maxBacklogs: Number.isFinite(maxBacklogs) && maxBacklogs >= 0 ? maxBacklogs : 0,
+        minSkill: Number.isFinite(minSkill) ? Math.min(5, Math.max(1, minSkill)) : 3
+      });
+
+      writeSavedData();
+      document.getElementById("dCompany").value = "";
+      document.getElementById("dRole").value = "";
+      refreshUI();
+      notify("New drive added!");
+    }
+
+    function resetPortalData() {
+      portalData = cloneSeed();
+      writeSavedData();
+      loadInputs();
+      refreshUI();
+      notify("Default data restored.");
+    }
+
+    function refreshUI() {
+      drawKpis();
+      drawGapBoxes();
+      drawDrives(false);
+      drawApplications();
+    }
+
+    loadInputs();
+    refreshUI();
+  </script>
+</body>
+</html>
